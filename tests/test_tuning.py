@@ -51,9 +51,6 @@ except ImportError:
             self.magnet_offset = float(val)
             return self
 
-        def with_absolute_sensor_range(self, val):
-            return self
-
     class CANcoderConfiguration:
         def __init__(self):
             self.magnet_sensor = MagnetSensorConfigs()
@@ -571,17 +568,6 @@ except ImportError:
     def seconds(s: float) -> float:
         return float(s)
 
-    def volts_per_second(v: float) -> float:
-        return float(v)
-
-    class SysIdRoutineLog:
-        class State:
-            kQuasistaticForward = "QuasistaticForward"
-            kQuasistaticReverse = "QuasistaticReverse"
-            kDynamicForward = "DynamicForward"
-            kDynamicReverse = "DynamicReverse"
-            kNone = "None"
-
     wpimath_mod = types.ModuleType("wpimath")
     geom_mod = types.ModuleType("wpimath.geometry")
     geom_mod.Rotation2d = Rotation2d
@@ -604,21 +590,16 @@ except ImportError:
     units_mod.radiansToRotations = radiansToRotations
     units_mod.volts = volts
     units_mod.seconds = seconds
-    units_mod.volts_per_second = volts_per_second
-    sysid_mod = types.ModuleType("wpimath.sysid")
-    sysid_mod.SysIdRoutineLog = SysIdRoutineLog
 
     wpimath_mod.geometry = geom_mod
     wpimath_mod.system = sys_mod
     wpimath_mod.units = units_mod
-    wpimath_mod.sysid = sysid_mod
 
     sys.modules["wpimath"] = wpimath_mod
     sys.modules["wpimath.geometry"] = geom_mod
     sys.modules["wpimath.system"] = sys_mod
     sys.modules["wpimath.system.plant"] = plant_mod
     sys.modules["wpimath.units"] = units_mod
-    sys.modules["wpimath.sysid"] = sysid_mod
 
 try:
     import wpilib
@@ -645,16 +626,32 @@ except ImportError:
         def getAngularVelocity(self) -> float:
             return self._vel
 
+    class SysIdRoutineLog:
+        class State:
+            kQuasistaticForward = "QuasistaticForward"
+            kQuasistaticReverse = "QuasistaticReverse"
+            kDynamicForward = "DynamicForward"
+            kDynamicReverse = "DynamicReverse"
+            kNone = "None"
+
     wpilib_mod = types.ModuleType("wpilib")
     sim_mod = types.ModuleType("wpilib.simulation")
     sim_mod.DCMotorSim = DCMotorSim
+    wpilib_sysid_mod = types.ModuleType("wpilib.sysid")
+    wpilib_sysid_mod.SysIdRoutineLog = SysIdRoutineLog
     wpilib_mod.simulation = sim_mod
+    wpilib_mod.sysid = wpilib_sysid_mod
     sys.modules["wpilib"] = wpilib_mod
     sys.modules["wpilib.simulation"] = sim_mod
+    sys.modules["wpilib.sysid"] = wpilib_sysid_mod
 
 try:
     import commands2
 except ImportError:
+    class Subsystem:
+        def getName(self) -> str:
+            return type(self).__name__
+
     class Command:
         pass
 
@@ -695,9 +692,11 @@ except ImportError:
                 self.recordState = recordState
 
         class Mechanism:
-            def __init__(self, drive=None, log=None, subsystem=None, name=""):
+            def __init__(self, drive, log, subsystem, name=None):
                 self.drive = drive
                 self.log = log
+                self.subsystem = subsystem
+                self.name = name if name is not None else subsystem.getName()
 
         def __init__(self, config=None, mechanism=None):
             self.config = config
@@ -718,6 +717,7 @@ except ImportError:
     cmd2_mod = types.ModuleType("commands2")
     cmd2_mod.Command = Command
     cmd2_mod.FunctionalCommand = FunctionalCommand
+    cmd2_mod.Subsystem = Subsystem
     sysid_mod = types.ModuleType("commands2.sysid")
     sysid_mod.SysIdRoutine = SysIdRoutine
     cmd2_mod.sysid = sysid_mod
@@ -747,6 +747,7 @@ except ImportError:
 from froglib.ctre import (
     MAX_FALCON_RPM,
     MAX_KRAKEN_X60_RPM,
+    CANcoderConfiguration,
     CharacterizationConfig,
     CurrentLimitsConfigs,
     FeedbackSensorSourceValue,
@@ -927,15 +928,19 @@ class TestFROGTalonFXConvenienceMethods(unittest.TestCase):
     def test_talonfx_helpers(self):
         """Verifies FROGTalonFX creates characterizer, command, and SysId helpers."""
         motor = FROGTalonFX(id=1)
-        config = CharacterizationConfig(mechanism_name="TestMotor")
+        try:
+            config = CharacterizationConfig(mechanism_name="TestMotor")
 
-        characterizer = motor.get_characterizer(config)
-        self.assertIsInstance(characterizer, TalonFXCharacterizer)
-        self.assertEqual(characterizer.config.mechanism_name, "TestMotor")
+            characterizer = motor.get_characterizer(config)
+            self.assertIsInstance(characterizer, TalonFXCharacterizer)
+            self.assertEqual(characterizer.config.mechanism_name, "TestMotor")
 
-        sysid_helper = motor.get_sysid_helper(mechanism_name="TestSysId")
-        self.assertIsInstance(sysid_helper, FROGSysIdHelper)
-        self.assertEqual(sysid_helper.mechanism_name, "TestSysId")
+            sysid_helper = motor.get_sysid_helper(mechanism_name="TestSysId")
+            self.assertIsInstance(sysid_helper, FROGSysIdHelper)
+            self.assertEqual(sysid_helper.mechanism_name, "TestSysId")
+        finally:
+            if hasattr(motor, "close"):
+                motor.close()
 
 
 class _SignalValue:

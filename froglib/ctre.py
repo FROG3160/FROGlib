@@ -45,10 +45,10 @@ from phoenix6.signals.spn_enums import (
 from wpimath.geometry import Rotation2d
 from wpilib.simulation import DCMotorSim
 from wpimath.system.plant import DCMotor, LinearSystemId
-from wpimath.units import radiansToRotations, volts, seconds, volts_per_second
-from commands2 import Command, FunctionalCommand
+from wpimath.units import radiansToRotations, volts, seconds
+from commands2 import Command, FunctionalCommand, Subsystem
 from commands2.sysid import SysIdRoutine
-from wpimath.sysid import SysIdRoutineLog
+from wpilib.sysid import SysIdRoutineLog
 
 # ------------------------------------------------------------------------------
 # Standard Motor & Sensor Configurations & Constants
@@ -863,6 +863,7 @@ class FROGSysIdHelper:
         is_bounded: bool = False,
         min_pos: float = float("-inf"),
         max_pos: float = float("inf"),
+        subsystem: Optional[Subsystem] = None,
     ):
         """Initializes a FROGSysIdHelper instance.
 
@@ -875,15 +876,18 @@ class FROGSysIdHelper:
             is_bounded (bool, optional): Whether the mechanism has travel limits. Defaults to False.
             min_pos (float, optional): Minimum safe position in mechanism rotations. Defaults to -inf.
             max_pos (float, optional): Maximum safe position in mechanism rotations. Defaults to inf.
+            subsystem (Subsystem, optional): Subsystem associated with the SysId routine.
+                Defaults to a standalone ``Subsystem()`` if omitted.
         """
         self.motor = motor
         self.mechanism_name = mechanism_name
         self.is_bounded = is_bounded
         self.min_pos = min_pos
         self.max_pos = max_pos
+        self._subsystem = subsystem if subsystem is not None else Subsystem()
 
         routine_config = SysIdRoutine.Config(
-            rampRate=volts_per_second(ramp_rate_v_per_s),
+            rampRate=float(ramp_rate_v_per_s),
             stepVoltage=volts(step_voltage),
             timeout=seconds(timeout_s),
             recordState=self._record_state,
@@ -891,7 +895,9 @@ class FROGSysIdHelper:
 
         mechanism = SysIdRoutine.Mechanism(
             drive=self._drive_voltage,
-            log=None,
+            log=lambda _log: None,
+            subsystem=self._subsystem,
+            name=self.mechanism_name,
         )
 
         self._routine = SysIdRoutine(routine_config, mechanism)
@@ -906,7 +912,7 @@ class FROGSysIdHelper:
                 return
         self.motor.set_control(VoltageOut(voltage_val))
 
-    def _record_state(self, state: "SysIdRoutineLog.State"):
+    def _record_state(self, state: Any):
         if SignalLogger is not None:
             SignalLogger.write_string(f"SysIdRoutine_State_{self.mechanism_name}", str(state))
 
@@ -1320,7 +1326,7 @@ class FROGCanCoder(CANcoder):
             config: CANcoderConfiguration to apply. Defaults to get_frog_cancoder_config().
             canbus: CAN bus identifier string. Defaults to "rio".
         """
-        super().__init__(id, canbus)
+        super().__init__(id, CANBus(canbus))
         if config is None:
             config = get_frog_cancoder_config()
         self.configurator.apply(config)

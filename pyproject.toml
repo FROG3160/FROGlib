@@ -19,6 +19,7 @@ classifiers = [
 dependencies = [
     "robotpy>=2026.2.2",
     "robotpy-commands-v2>=2026.2.2",
+    "robotpy-apriltag>=2026.2.2",
     "phoenix6>26.0.0",
     "photonlibpy>2026.1.1",
     "numpy",
