@@ -169,3 +169,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# CTRE Phoenix 6 simulation artifacts
+ctre_sim/

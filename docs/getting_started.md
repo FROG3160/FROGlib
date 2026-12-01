@@ -9,7 +9,7 @@ This guide walks you through installing FROGlib in your RobotPy project and buil
 FROGlib supports two active release tracks depending on your project needs:
 
 - **`2026.1.2` (Latest Stable 2026 Release)**: Production-ready release for the 2026 competition season.
-- **`2027.0.0a1` (2027 Alpha Pre-Release)**: Cutting-edge track featuring automated CTRE TalonFX characterization (`TalonFXCharacterizer`), WPILib SysId integration (`FROGSysIdHelper`), and physics simulation plants.
+- **`2027.0.0a2` (2027 Alpha Pre-Release)**: Cutting-edge track featuring consolidated `froglib.ctre`, Phoenix 6 `26.x` & RobotPy `2026.2.2` compatibility, automated CTRE TalonFX characterization (`TalonFXCharacterizer`), and WPILib SysId integration (`FROGSysIdHelper`).
 
 ### Installing via pip
 
@@ -20,7 +20,7 @@ Install directly from GitHub into your RobotPy virtual environment:
 pip install git+https://github.com/FROG3160/FROGlib.git@2026.1.2
 
 # 2027 Alpha pre-release
-pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a1
+pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a2
 ```
 
 ### Specifying Dependencies in `pyproject.toml`
@@ -33,11 +33,13 @@ name = "robot2026"
 version = "0.1.0"
 dependencies = [
     "robotpy>=2026.2.2",
+    "robotpy-commands-v2>=2026.2.2",
+    "robotpy-apriltag>=2026.2.2",
     "phoenix6>26.0.0",
     # Pin to the stable 2026 track:
     "froglib @ git+https://github.com/FROG3160/FROGlib.git@2026.1.2",
     # OR pin to the 2027 alpha track:
-    # "froglib @ git+https://github.com/FROG3160/FROGlib.git@2027.0.0a1",
+    # "froglib @ git+https://github.com/FROG3160/FROGlib.git@2027.0.0a2",
 ]
 ```
 
@@ -63,7 +65,7 @@ pip install --upgrade build
 python3 -m build
 ```
 
-This generates `.whl` and `.tar.gz` packages in the `dist/` directory (e.g., `dist/froglib-2027.0.0a1-py3-none-any.whl`). You can copy this file to your robot project and install it on the roboRIO via RobotPy:
+This generates `.whl` and `.tar.gz` packages in the `dist/` directory (e.g., `dist/froglib-2027.0.0a2-py3-none-any.whl`). You can copy this file to your robot project and install it on the roboRIO via RobotPy:
 
 ```bash
 # Install the wheel into your roboRIO environment

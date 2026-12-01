@@ -52,6 +52,7 @@ nav:
   - Testing Motor Tuning: testing_tuning.md
   - API Reference:
       - CTRE: api/ctre.md
+      - Factories: api/factories.md
       - Field: api/field.md
       - NavX: api/navx.md
       - SDS: api/sds.md

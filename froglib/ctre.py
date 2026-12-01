@@ -8,6 +8,7 @@ for empirical gain determination (kS, kV, kA) and pole-placement feedback synthe
 
 from dataclasses import dataclass, field
 from enum import Enum, auto
+import logging
 import math
 import time
 from typing import Any, Callable, List, Optional, Tuple
@@ -49,6 +50,73 @@ from wpimath.units import radiansToRotations, volts, seconds
 from commands2 import Command, FunctionalCommand, Subsystem
 from commands2.sysid import SysIdRoutine
 from wpilib.sysid import SysIdRoutineLog
+
+_logger = logging.getLogger(__name__)
+
+
+def _is_status_ok(status: Any) -> bool:
+    """Returns True when a Phoenix 6 StatusCode or integer stub indicates success."""
+    if hasattr(status, "is_ok"):
+        return bool(status.is_ok())
+    return status == 0 or status is True
+
+
+def apply_ctre_config(
+    device: Any,
+    config: Any,
+    name: str = "",
+    attempts: int = 5,
+    optimize_bus: bool = False,
+) -> Any:
+    """Applies a Phoenix 6 configuration to a CTRE device with retries and error reporting.
+
+    Works uniformly across any Phoenix 6 hardware device exposing
+    ``configurator.apply(...)`` (e.g., ``TalonFX``, ``CANcoder``, ``CANrange``,
+    ``Pigeon2``, ``CANdi``).
+
+    Args:
+        device: Phoenix 6 hardware device instance.
+        config: Configuration object to apply (e.g., ``TalonFXConfiguration``).
+        name: Human-readable device label used in error messages. Defaults to the
+            device class name when empty.
+        attempts: Maximum number of apply attempts before reporting failure.
+            Must be greater than 0. Defaults to 5.
+        optimize_bus: If True, calls ``device.optimize_bus_utilization()`` after
+            applying configuration. Defaults to False.
+
+    Returns:
+        Any: The final ``StatusCode`` (or stub status) returned by ``configurator.apply``.
+
+    Raises:
+        ValueError: If ``attempts`` is less than or equal to 0.
+    """
+    if attempts <= 0:
+        raise ValueError("attempts must be greater than 0")
+
+    status: Any = None
+    for _ in range(attempts):
+        status = device.configurator.apply(config)
+        if _is_status_ok(status):
+            break
+
+    if not _is_status_ok(status):
+        label = name or device.__class__.__name__
+        msg = f"[CTRE Config] {label}: failed after {attempts} attempts (status={status})"
+        try:
+            import wpilib
+
+            if hasattr(wpilib, "reportError"):
+                wpilib.reportError(msg, False)
+            else:
+                _logger.error(msg)
+        except ImportError:
+            _logger.error(msg)
+
+    if optimize_bus and hasattr(device, "optimize_bus_utilization"):
+        device.optimize_bus_utilization()
+
+    return status
+
 
 # ------------------------------------------------------------------------------
 # Standard Motor & Sensor Configurations & Constants
@@ -1038,7 +1106,7 @@ class FROGTalonFX(TalonFX):
             motor_config if motor_config is not None else get_frog_talon_config()
         )
         self.motor_model = motor_model
-        self.configurator.apply(self.config)
+        apply_ctre_config(self, self.config, name=self.motor_name, optimize_bus=False)
         self.apply_usage_mode(signal_profile)
 
     def apply_usage_mode(self, signal_profile: SignalProfile):
@@ -1242,13 +1310,14 @@ class FROGTalonFX(TalonFX):
 class FROGPigeonGyro(Pigeon2):
     """Pigeon 2.0 gyro wrapper optimized for swerve odometry and heading tracking."""
 
-    def __init__(self, can_id: int):
+    def __init__(self, can_id: int, canbus: str = "rio"):
         """Initializes the Pigeon 2.0 gyro with CAN bus optimization and 100Hz yaw update.
 
         Args:
             can_id: CAN ID assigned to the Pigeon 2.0.
+            canbus: CAN bus identifier string. Defaults to "rio".
         """
-        super().__init__(can_id)
+        super().__init__(can_id, CANBus(canbus))
         self.reset()
         self.optimize_bus_utilization()
         self.get_yaw().set_update_frequency(100)
@@ -1329,5 +1398,4 @@ class FROGCanCoder(CANcoder):
         super().__init__(id, CANBus(canbus))
         if config is None:
             config = get_frog_cancoder_config()
-        self.configurator.apply(config)
-        self.optimize_bus_utilization()
+        apply_ctre_config(self, config, name=f"CANcoder({id})", optimize_bus=True)

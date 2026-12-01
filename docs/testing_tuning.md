@@ -144,7 +144,7 @@ In your robot project's virtual environment:
 pip install -e /path/to/FROGlib
 
 # OR install the 2027 alpha pre-release directly from GitHub
-pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a1
+pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a2
 ```
 
 ### 2. Configure Motor Physics Simulation in Subsystem
