@@ -29,8 +29,8 @@ Modern FRC robots commonly employ dozens of CAN devices (Kraken X60, Falcon 500,
 | `MOTOR_OUTPUT_CCWP_BRAKE` | `MotorOutputConfigs` | Motor output configured for **Brake** neutral mode and **Counter-Clockwise Positive** rotation. |
 | `MOTOR_OUTPUT_CWP_COAST` | `MotorOutputConfigs` | Motor output configured for **Coast** neutral mode and **Clockwise Positive** rotation. |
 | `MOTOR_OUTPUT_CCWP_COAST` | `MotorOutputConfigs` | Motor output configured for **Coast** neutral mode and **Counter-Clockwise Positive** rotation. |
-| `MAGNET_SENSOR_CCWP` | `MagnetSensorConfigs` | CANcoder magnet sensor configured with **Counter-Clockwise Positive** direction and $[0, 1)$ absolute range. |
-| `MAGNET_CONFIG_CONTWRAP_CCWP` | `MagnetSensorConfigs` | Backward-compatibility alias for `MAGNET_SENSOR_CCWP`. |
+| `MAGNET_CONFIG_CONTWRAP_CCWP` | `MagnetSensorConfigs` | CANcoder magnet sensor configured with **Counter-Clockwise Positive** direction and `absolute_sensor_discontinuity_point = 0.5` ($[-0.5, 0.5)$ continuous wrap range). |
+| `MAGNET_SENSOR_CCWP` | `MagnetSensorConfigs` | Backward-compatibility alias for `MAGNET_CONFIG_CONTWRAP_CCWP`. |
 | `MAX_FALCON_RPM` | `float` | Theoretical maximum free speed for CTRE Falcon 500 motors (6380.0 RPM). |
 | `MAX_KRAKEN_X60_RPM` | `float` | Theoretical maximum free speed for CTRE Kraken X60 motors (6000.0 RPM). |
 
@@ -44,15 +44,16 @@ Modern FRC robots commonly employ dozens of CAN devices (Kraken X60, Falcon 500,
 | `FROGTalonFX.SignalProfile` | `Enum` | Frame rate profiles `(primary, secondary, health)` in Hz: `SWERVE_DRIVE`, `SWERVE_AZIMUTH`, `FLYWHEEL`, `POSITION_MM`, `FOLLOWER`, `BASIC`, `TUNING`, `DISABLED`. |
 | [`FROGTalonFXConfig`][froglib.ctre.FROGTalonFXConfig] | `class (TalonFXConfiguration)` | Convenience motor configuration class accepting feedback configs and Slot 0 / Slot 1 gains in its constructor (unified from legacy `motors`). |
 | [`FROGFeedbackConfig`][froglib.ctre.FROGFeedbackConfig] | `class (FeedbackConfigs)` | Feedback configuration helper allowing inline sensor source and remote sensor CAN ID assignment (unified from legacy `motors`). |
-| [`FROGCanCoder`][froglib.ctre.FROGCanCoder] | `class (CANcoder)` | CANcoder absolute encoder initialized with `MAGNET_SENSOR_CCWP` and optimized bus utilization. |
+| [`FROGCanCoder`][froglib.ctre.FROGCanCoder] | `class (CANcoder)` | CANcoder absolute encoder initialized with `get_frog_cancoder_config()` defaults, explicit `CANBus(canbus)`, and optimized bus utilization. |
 | [`FROGCANCoderConfig`][froglib.ctre.FROGCANCoderConfig] | `class (CANcoderConfiguration)` | CANcoder configuration class with continuous wraparound, CCW-positive sensor direction, and steer magnet offset (unified from legacy `sensors`). |
 | [`FROGPigeonGyro`][froglib.ctre.FROGPigeonGyro] | `class (Pigeon2)` | Pigeon 2.0 gyro wrapper configured with 100 Hz yaw updates and bus optimization. |
 | [`TalonFXCharacterizer`][froglib.ctre.TalonFXCharacterizer] | `class` | Autonomous state machine measuring empirical feedforward ($k_S, k_V, k_A$) and calculating feedback gains ($k_P, k_D$). |
 | [`CharacterizationConfig`][froglib.ctre.CharacterizationConfig] | `dataclass` | Safety limits, test voltages, travel bounds, and pole-placement bandwidth settings for `TalonFXCharacterizer`. |
 | [`TuningResult`][froglib.ctre.TuningResult] | `dataclass` | Structured characterization results with converters to `Slot0Configs`, `Slot1Configs`, and python code snippets. |
 | [`FROGSysIdHelper`][froglib.ctre.FROGSysIdHelper] | `class` | Integrates WPILib `SysIdRoutine` with CTRE `SignalLogger` and automatic signal frequency switching. |
-| `get_frog_talon_config()` | `function` | Factory function returning a default `TalonFXConfiguration`. |
-| `get_frog_cancoder_config(steer_offset=0.0)` | `function` | Factory function returning a `CANcoderConfiguration` with `MAGNET_SENSOR_CCWP` and optional steer magnet offset. |
+| [`apply_ctre_config`][froglib.ctre.apply_ctre_config] | `function` | Applies any Phoenix 6 config with automatic retries, error reporting, and optional bus optimization. |
+| `get_frog_talon_config()` | `function` | Factory function returning a `TalonFXConfiguration` with FROG safe default current limits (40 A supply / 60 A stator). |
+| `get_frog_cancoder_config(steer_offset=0.0)` | `function` | Factory function returning a `CANcoderConfiguration` with `absolute_sensor_discontinuity_point = 0.5`, CCW-positive direction, and optional steer magnet offset. |
 | `linear_regression()` | `function` | Ordinary least-squares regression returning `(slope, intercept, r_squared)`. |
 | `calculate_feedback_gains()` | `function` | Calculates critically damped $(k_P, k_D)$ gains via second-order continuous pole placement. |
 

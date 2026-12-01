@@ -16,7 +16,7 @@ FROGlib maintains two active release tracks:
 | Release | Status | Focus / Description |
 | :--- | :--- | :--- |
 | **`2026.1.2`** | **Latest Stable 2026** | Verified for 2026 competition season; includes swerve drive, vision, subsystem framework, and core CTRE Phoenix 6 hardware wrappers. |
-| **`2027.0.0a1`** | **2027 Alpha Pre-Release** | Cutting-edge track featuring automated CTRE TalonFX motor characterization (`TalonFXCharacterizer`), WPILib SysIdRoutine integration (`FROGSysIdHelper`), and physics simulation plants. |
+| **`2027.0.0a2`** | **2027 Alpha Pre-Release** | Cutting-edge track featuring consolidated `froglib.ctre`, Phoenix 6 `26.x` & RobotPy `2026.2.2` compatibility, automated CTRE TalonFX motor characterization (`TalonFXCharacterizer`), and WPILib SysIdRoutine integration (`FROGSysIdHelper`). |
 
 ### Installing via pip
 
@@ -27,7 +27,7 @@ You can install either release track directly from GitHub using `pip`:
 pip install git+https://github.com/FROG3160/FROGlib.git@2026.1.2
 
 # Install the 2027 alpha pre-release
-pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a1
+pip install git+https://github.com/FROG3160/FROGlib.git@2027.0.0a2
 ```
 
 ### Specifying Dependencies in `pyproject.toml`
@@ -41,7 +41,7 @@ dependencies = [
     "froglib @ git+https://github.com/FROG3160/FROGlib.git@2026.1.2",
     
     # OR pin to 2027 alpha pre-release
-    # "froglib @ git+https://github.com/FROG3160/FROGlib.git@2027.0.0a1",
+    # "froglib @ git+https://github.com/FROG3160/FROGlib.git@2027.0.0a2",
 ]
 ```
 
@@ -75,6 +75,7 @@ All CTRE Phoenix 6 hardware wrappers and configuration classes (`FROGTalonFX`, `
   - Factory helper `get_frog_talon_config()`.
 - **`FROGPigeonGyro`**: Wrapper for Pigeon 2.0 IMU with yaw/pitch/roll retrieval and zeroing.
 - **`FROGCanCoder` & `FROGCANCoderConfig`**: Magnetic absolute encoder wrapper with sensor-to-mechanism ratio synchronization, steering offset handling, and factory helper `get_frog_cancoder_config()`.
+- **Declarative Object Factories (`froglib.factories`)**: Typed configuration specs (`TalonFXSpec`, `CANcoderSpec`, `CANrangeSpec`, `GyroSpec`, `CameraSpec`, `XboxDriverSpec`, `XboxTacticalSpec`) with `.build()` factories and `apply_ctre_config()` retry-checked configuration.
 
 ### 3. Declarative Subsystem Architecture (`froglib.subsystem`)
 - **`FROGSubsystem`**: Base class extending WPILib `Subsystem` with declarative descriptors.
@@ -102,17 +103,21 @@ All CTRE Phoenix 6 hardware wrappers and configuration classes (`FROGTalonFX`, `
 
 ## Testing & Physics Simulation
 
-FROGlib includes a comprehensive unit test and physics simulation suite verifying algorithmic correctness, state machine safety, and fault injection:
+FROGlib includes unit tests, object factory tests, real-vendor import smoke tests (`tests/test_imports.py` for Phoenix 6 `>= 26.0.0` and RobotPy `>= 2026.2.2`), and a physics simulation suite verifying algorithmic correctness, state machine safety, and fault injection:
 
 ```bash
-# Run all tests via unittest
+# Run all tests headless via unittest
 python3 -m unittest discover -s tests -v
 
-# Run the characterization and tuning test suite specifically
+# Run the full suite (including import smoke tests) with pytest
+pytest -v
+
+# Run specific test suites
 python3 -m unittest tests/test_tuning.py -v
+python3 -m unittest tests/test_factories.py -v
 ```
 
-The test suite runs against `SimulatedTalonFXPlant`, which simulates the continuous motor differential equation:
+`tests/test_tuning.py` runs against `SimulatedTalonFXPlant`, which simulates the continuous motor differential equation:
 $$V = k_S \cdot \text{sign}(\omega) + k_V \cdot \omega + k_A \cdot \alpha$$
 including static stiction, back-EMF, mechanism inertia, stator current limiting, and motor jam fault injection.
 
@@ -127,21 +132,22 @@ FROGlib uses dynamic versioning powered by **`setuptools_scm`**. Package version
 1. Ensure all tests pass cleanly:
    ```bash
    python3 -m unittest discover -s tests -v
+   pytest -v
    ```
 
-2. Create an annotated Git tag following semantic versioning (e.g., `2027.0.0a2` or `2026.1.3`):
+2. Create an annotated Git tag following semantic versioning (e.g., `2027.0.0a3` or `2026.1.3`):
    ```bash
-   git tag -a 2027.0.0a2 -m "Release 2027.0.0a2: Characterization safety enhancements"
+   git tag -a 2027.0.0a3 -m "Release 2027.0.0a3: Description of changes"
    ```
 
 3. Push the tag to GitHub:
    ```bash
-   git push origin 2027.0.0a2
+   git push origin 2027.0.0a3
    ```
 
 4. Create a GitHub Release using the GitHub CLI:
    ```bash
-   gh release create 2027.0.0a2 --generate-notes
+   gh release create 2027.0.0a3 --generate-notes
    ```
 
 ### Building Distribution Wheels
