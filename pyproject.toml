@@ -36,3 +36,23 @@ Homepage = "https://github.com/FROG3160/FROGlib"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["froglib*"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+    "mkdocs-material",
+    "mkdocstrings[python]",
+]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+# F401 is temporarily ignored until pre-existing unused imports across legacy modules are cleaned up.
+ignore = ["F401"]
+
+[tool.ruff.lint.per-file-ignores]
+# Headless unit tests inject vendor stubs before importing froglib modules.
+"tests/*.py" = ["E402"]
