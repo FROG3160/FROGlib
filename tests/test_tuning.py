@@ -590,6 +590,8 @@ except ImportError:
     units_mod.radiansToRotations = radiansToRotations
     units_mod.volts = volts
     units_mod.seconds = seconds
+    units_mod.inchesToMeters = lambda inches: float(inches) * 0.0254
+    units_mod.degreesToRadians = lambda deg: math.radians(float(deg))
 
     wpimath_mod.geometry = geom_mod
     wpimath_mod.system = sys_mod
