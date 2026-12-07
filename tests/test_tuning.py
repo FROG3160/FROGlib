@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 # ==============================================================================
 
 try:
-    import phoenix6
+    import phoenix6  # noqa: F401
 except ImportError:
     class GravityTypeValue:
         ELEVATOR_STATIC = 0
@@ -495,7 +495,7 @@ except ImportError:
     p6.signals = p6_signals
 
 try:
-    import ntcore
+    import ntcore  # noqa: F401
 except ImportError:
     class _DummyPub:
         def set(self, val):
@@ -525,7 +525,7 @@ except ImportError:
     sys.modules["ntcore"] = nt_mod
 
 try:
-    import wpimath
+    import wpimath  # noqa: F401
 except ImportError:
     class Rotation2d:
         def __init__(self, value: float = 0.0):
@@ -604,7 +604,7 @@ except ImportError:
     sys.modules["wpimath.units"] = units_mod
 
 try:
-    import wpilib
+    import wpilib  # noqa: F401
 except ImportError:
     class DCMotorSim:
         def __init__(self, plant=None, motor=None, measurement_std_devs=None):
@@ -648,7 +648,7 @@ except ImportError:
     sys.modules["wpilib.sysid"] = wpilib_sysid_mod
 
 try:
-    import commands2
+    import commands2  # noqa: F401
 except ImportError:
     class Subsystem:
         def getName(self) -> str:
@@ -728,7 +728,7 @@ except ImportError:
     sys.modules["commands2.sysid"] = sysid_mod
 
 try:
-    import numpy
+    import numpy  # noqa: F401
 except ImportError:
     class _NumpyStub:
         @staticmethod

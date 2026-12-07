@@ -5,7 +5,7 @@ with automated NetworkTables telemetry publishing, dashboard tunables, and WPILi
 DataLogManager logging via descriptors and decorators.
 """
 
-from typing import Any, Callable, Optional, Type, Dict
+from typing import Any, Callable, Optional, Dict
 import ntcore
 from commands2 import Subsystem
 from wpilib import DataLogManager

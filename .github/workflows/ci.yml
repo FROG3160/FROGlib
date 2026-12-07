@@ -47,5 +47,4 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install mkdocs-material "mkdocstrings[python]"
-      # Enable --strict once pre-existing griffe warnings in froglib/field.py:37 and froglib/vision.py:181 are fixed.
-      - run: mkdocs build
+      - run: mkdocs build --strict

@@ -11,10 +11,10 @@ from enum import Enum, auto
 import logging
 import math
 import time
-from typing import Any, Callable, List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 import numpy as np
 from ntcore import NetworkTableInstance
-from phoenix6 import StatusSignal, SignalLogger, unmanaged
+from phoenix6 import SignalLogger, unmanaged
 from phoenix6.canbus import CANBus
 from phoenix6.configs.cancoder_configs import (
     CANcoderConfiguration,
@@ -25,31 +25,26 @@ from phoenix6.configs.config_groups import (
     FeedbackConfigs,
     Slot0Configs,
     Slot1Configs,
-    SoftwareLimitSwitchConfigs,
 )
 from phoenix6.configs.talon_fx_configs import (
     FeedbackSensorSourceValue,
     MotorOutputConfigs,
     TalonFXConfiguration,
 )
-from phoenix6.controls import PositionVoltage, VoltageOut
+from phoenix6.controls import VoltageOut
 from phoenix6.hardware.cancoder import CANcoder
 from phoenix6.hardware.pigeon2 import Pigeon2
 from phoenix6.hardware.talon_fx import TalonFX
 from phoenix6.signals.spn_enums import (
-    GravityTypeValue,
     InvertedValue,
     NeutralModeValue,
     SensorDirectionValue,
-    StaticFeedforwardSignValue,
 )
-from wpimath.geometry import Rotation2d
 from wpilib.simulation import DCMotorSim
 from wpimath.system.plant import DCMotor, LinearSystemId
 from wpimath.units import radiansToRotations, volts, seconds
-from commands2 import Command, FunctionalCommand, Subsystem
+from commands2 import FunctionalCommand, Subsystem
 from commands2.sysid import SysIdRoutine
-from wpilib.sysid import SysIdRoutineLog
 
 _logger = logging.getLogger(__name__)
 
@@ -1068,6 +1063,12 @@ class FROGTalonFX(TalonFX):
         - Primary frame: Motion signals (Position, Velocity, Acceleration).
         - Secondary frame: Electrical signals (Motor Voltage, Stator Current, Supply Voltage).
         - Health frame: Diagnostics (Device Temp, Fault Field).
+
+        Note:
+            Semantic role names intentionally share frequency tuples as Python ``Enum``
+            aliases (e.g., ``SWERVE_AZIMUTH``/``FLYWHEEL``/``POSITION_MM`` share
+            ``(50, 20, 4)``, and ``FOLLOWER``/``BASIC`` share ``(20, 20, 4)``) so
+            callers can express mechanism intent and tune profiles independently later.
         """
 
         SWERVE_DRIVE = (50, 50, 4)
@@ -1325,8 +1326,11 @@ class FROGPigeonGyro(Pigeon2):
     def getAngleCCW(self) -> float:
         """Returns the continuous Counter-Clockwise heading angle in degrees.
 
+        CTRE Phoenix 6 ``Pigeon2.get_yaw()`` natively follows the WPILib NWU
+        convention (CCW positive), so no sign inversion is required.
+
         Returns:
-            float: Continuous yaw in degrees.
+            float: Continuous CCW-positive yaw in degrees.
         """
         return self.getYaw()
 

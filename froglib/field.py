@@ -4,8 +4,9 @@ This module provides abstractions for loading official FRC field layouts and
 querying known 3D AprilTag poses from `robotpy_apriltag`.
 """
 
-import math
+from typing import Optional
 from robotpy_apriltag import AprilTagField, AprilTagFieldLayout
+from wpimath.geometry import Pose3d
 
 
 class FROGField:
@@ -27,7 +28,7 @@ class FROGField:
         """
         self._layout = AprilTagFieldLayout().loadField(field_layout)
 
-    def getTagPose(self, tag_id: int):
+    def getTagPose(self, tag_id: int) -> Optional[Pose3d]:
         """Retrieves the 3D pose of an AprilTag on the field.
 
         Args:

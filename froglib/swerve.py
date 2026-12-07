@@ -6,11 +6,7 @@ control, pose estimation, and NetworkTables telemetry publishing.
 """
 
 import math
-from logging import Logger
-from typing import Tuple
-from commands2 import Subsystem
 from ntcore import NetworkTableInstance
-from wpilib import DriverStation
 from wpimath.geometry import Translation2d, Rotation2d
 from wpimath.kinematics import (
     SwerveModuleState,
@@ -21,8 +17,6 @@ from wpimath.kinematics import (
 from wpimath.estimator import SwerveDrive4PoseEstimator
 from wpimath.geometry import Pose2d
 from phoenix6.controls import (
-    PositionDutyCycle,
-    VelocityDutyCycle,
     VelocityVoltage,
     PositionVoltage,
 )
@@ -34,12 +28,8 @@ from wpimath.units import (
     meters,
 )
 
-from .sds import MK4C_L3_GEARING, WHEEL_DIAMETER
 
 from .ctre import (
-    MOTOR_OUTPUT_CCWP_BRAKE,
-    MOTOR_OUTPUT_CWP_BRAKE,
-    MAGNET_CONFIG_CONTWRAP_CCWP,
     FROGPigeonGyro,
     FROGTalonFX,
     FROGCanCoder,
@@ -47,15 +37,11 @@ from .ctre import (
     get_frog_cancoder_config,
 )
 
-from .utils import DriveTrain
 from phoenix6.configs import (
     TalonFXConfiguration,
     CANcoderConfiguration,
-    Slot0Configs,
     FeedbackConfigs,
-    MotorOutputConfigs,
 )
-from phoenix6.configs.config_groups import ClosedLoopGeneralConfigs
 from wpilib import Timer
 from dataclasses import dataclass, field
 from phoenix6.signals.spn_enums import FeedbackSensorSourceValue
