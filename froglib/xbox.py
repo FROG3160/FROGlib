@@ -9,7 +9,7 @@ This module provides customized subclasses of WPILib's `CommandXboxController`:
 """
 
 import math
-from wpilib import XboxController, Timer
+from wpilib import Timer
 from wpilib.event import EventLoop
 from commands2.button import CommandXboxController, Trigger
 from commands2 import CommandScheduler

@@ -9,14 +9,13 @@ learning dependencies (`FROGDetector`, `DetectionResult`).
 
 from dataclasses import dataclass
 import numpy as np
-from typing import List, Tuple, Optional, Dict
+from typing import List, Optional
 from photonlibpy import PhotonCamera, PhotonPoseEstimator, EstimatedRobotPose
 from photonlibpy.targeting import PhotonTrackedTarget
 from wpimath.geometry import Transform3d
 from wpimath.geometry import Pose3d, Pose2d
-from wpiutil import Sendable, SendableBuilder
 from froglib.utils import PoseBuffer
-from robotpy_apriltag import AprilTagField, AprilTagFieldLayout
+from robotpy_apriltag import AprilTagFieldLayout
 from ntcore import NetworkTableInstance
 from commands2.button import Trigger
 
@@ -171,7 +170,7 @@ class FROGPoseEstimator:
         else:
             return None
 
-    def getTagPose(self, tag_id: int):
+    def getTagPose(self, tag_id: int) -> Optional[Pose3d]:
         """Retrieves the 3D pose of an AprilTag from the field layout.
 
         Args:
