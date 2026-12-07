@@ -47,6 +47,7 @@ _PUBLIC_SUBMODULES = (
     "froglib.sds",
     "froglib.subsystem",
     "froglib.swerve",
+    "froglib.swerve_specs",
     "froglib.utils",
     "froglib.vision",
     "froglib.xbox",

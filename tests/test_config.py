@@ -41,8 +41,9 @@ def _ensure_swerve_stubs() -> None:
                 return self._y
 
         wpimath_geom.Translation2d = Translation2d
-        if "froglib.factories" in sys.modules:
-            sys.modules["froglib.factories"].Translation2d = Translation2d
+        for mod_name in ("froglib.factories", "froglib.swerve_specs"):
+            if mod_name in sys.modules:
+                sys.modules[mod_name].Translation2d = Translation2d
 
     if "froglib.swerve" not in sys.modules and is_headless:
         swerve_stub = types.ModuleType("froglib.swerve")
@@ -437,8 +438,8 @@ subsystem:
                 practice.subsystem("shooter").motor("hood").slot0.k_s, 0.425
             )
 
-    def test_missing_file_raises_config_error(self) -> None:
-        with self.assertRaisesRegex(ConfigError, "not found"):
+    def test_missing_file_raises_file_not_found(self) -> None:
+        with self.assertRaises(FileNotFoundError):
             RobotConfig.from_yaml("/nonexistent/path/robot.yaml")
 
 

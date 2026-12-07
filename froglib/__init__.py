@@ -28,13 +28,15 @@ from froglib.factories import (
     GyroSpec,
     MotionMagic,
     PIDGains,
-    RotationControllerSpec,
     SoftwareLimits,
-    SwerveChassisSpec,
-    SwerveModuleSpec,
     TalonFXSpec,
     XboxDriverSpec,
     XboxTacticalSpec,
+)
+from froglib.swerve_specs import (
+    RotationControllerSpec,
+    SwerveChassisSpec,
+    SwerveModuleSpec,
 )
 
 __all__ = [
