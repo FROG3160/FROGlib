@@ -40,6 +40,7 @@ _REQUIRED_VENDOR_PACKAGES = (
 
 _PUBLIC_SUBMODULES = (
     "froglib",
+    "froglib.config",
     "froglib.ctre",
     "froglib.factories",
     "froglib.field",
